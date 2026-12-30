@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Tracker App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    /* Stats Bar */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .stat-box h3 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .stat-box span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Timer Section */
+    .timer-section {
+      text-align: center;
+    }
+
+    .timer-display {
+      font-size: 3.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin: 1rem 0;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: var(--border);
+    }
+
+    button.secondary:hover {
+      background: #475569;
+    }
+
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    /* Task Form */
+    .task-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .task-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .task-info input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      background: var(--border);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📚 Study Tracker</h1>
+      <p>Focus on your subjects, log sessions, and track progress</p>
+    </header>
+
+    <!-- Progress Stats -->
+    <div class="card stats">
+      <div class="stat-box">
+        <h3 id="totalTasks">0</h3>
+        <span>Total Tasks</span>
+      </div>
+      <div class="stat-box">
+        <h3 id="completedTasks">0</h3>
+        <span>Completed</span>
+      </div>
+      <div class="stat-box">
+        <h3 id="totalMinutes">0m</h3>
+        <span>Study Time</span>
+      </div>
+    </div>
+
+    <!-- Focus Timer -->
+    <div class="card timer-section">
+      <h2>Focus Timer</h2>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-controls">
+        <button id="startBtn">Start</button>
+        <button id="pauseBtn" class="secondary">Pause</button>
+        <button id="resetBtn" class="secondary">Reset (25m)</button>
+      </div>
+    </div>
+
+    <!-- Subject Task List -->
+    <div class="card">
+      <h2 style="margin-bottom: 1rem;">Study Tasks</h2>
+      <form class="task-form" id="taskForm">
+        <input type="text" id="taskInput" placeholder="e.g., AP Calculus practice problems" required />
+        <select id="subjectSelect">
+          <option value="Math">Math</option>
+          <option value="Computer Science">CS</option>
+          <option value="Physics">Physics</option>
+          <option value="English">English</option>
+          <option value="Other">Other</option>
+        </select>
+        <input type="number" id="minutesInput" value="30" min="5" max="240" style="width: 75px;" title="Minutes" />
+        <button type="submit">Add</button>
+      </form>
+      <ul class="task-list" id="taskList"></ul>
+    </div>
+  </div>
+
+  <script>
+    // --- State Management (Saves automatically in browser) ---
+    let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+    let loggedMinutes = Number(localStorage.getItem("studyMinutes")) || 0;
+
+    // --- Timer Logic ---
+    let timeLeft = 25 * 60;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeft / 60).toString().padStart(2, "0");
+      const secs = (timeLeft % 60).toString().padStart(2, "0");
+      timerDisplay.textContent = `${mins}:${secs}`;
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          loggedMinutes += 25;
+          saveAndRender();
+          alert("Session complete! 25 minutes added to your study log.");
+          timeLeft = 25 * 60;
+          updateTimerDisplay();
+        }
+      }, 1000);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timeLeft = 25 * 60;
+      updateTimerDisplay();
+    });
+
+    // --- Task List Logic ---
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const subjectSelect = document.getElementById("subjectSelect");
+    const minutesInput = document.getElementById("minutesInput");
+    const taskList = document.getElementById("taskList");
+
+    taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newTask = {
+        id: Date.now(),
+        title: taskInput.value.trim(),
+        subject: subjectSelect.value,
+        minutes: Number(minutesInput.value) || 30,
+        completed: false
+      };
+      tasks.push(newTask);
+      taskInput.value = "";
+      saveAndRender();
+    });
+
+    function toggleTask(id) {
+      tasks = tasks.map((task) => {
+        if (task.id === id) {
+          const updated = !task.completed;
+          loggedMinutes += updated ? task.minutes : -task.minutes;
+          if (loggedMinutes < 0) loggedMinutes = 0;
+          return { ...task, completed: updated };
+        }
+        return task;
+      });
+      saveAndRender();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      localStorage.setItem("studyTasks", JSON.stringify(tasks));
+      localStorage.setItem("studyMinutes", loggedMinutes);
+
+      // Update Stats
+      document.getElementById("totalTasks").textContent = tasks.length;
+      document.getElementById("completedTasks").textContent = tasks.filter(t => t.completed).length;
+      document.getElementById("totalMinutes").textContent = `${loggedMinutes}m`;
+
+      // Render Tasks
+      taskList.innerHTML = "";
+      tasks.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = `task-item ${task.completed ? "completed" : ""}`;
+        li.innerHTML = `
+          <div class="task-info">
+            <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggleTask(${task.id})" />
+            <div>
+              <div class="task-title">${task.title}</div>
+              <span class="badge">${task.subject} • ${task.minutes}m</span>
+            </div>
+          </div>
+          <button class="danger" onclick="deleteTask(${task.id})">Delete</button>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    // Initial render
+    saveAndRender();
+  </script>
+</body>
+</html>
